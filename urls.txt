@@ -1,0 +1,13 @@
+# One entry per line. Lines starting with # are ignored.
+# search: term        -> searches ALL sources at once
+# nasa: term          -> searches one source (commons, wikipedia, openverse, nasa,
+#                        loc, met, artic, cleveland, polyhaven, ambientcg, opengameart,
+#                        sketchfab, steam, rawg, pexels, pixabay, unsplash)
+# games: term         -> searches only the game sites (polyhaven, ambientcg,
+#                        opengameart, sketchfab, steam, rawg)
+# https://...jpg      -> downloads that exact image
+# Editing this file starts a run (or use Actions > Run workflow).
+search: brushed steel texture
+search: modern glass skyscraper
+nasa: space station
+games: stone wall

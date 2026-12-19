@@ -1,0 +1,40 @@
+name: Fetch images
+
+on:
+  workflow_dispatch:
+    inputs:
+      searches:
+        description: "Keyword searches, separated by semicolons"
+        required: false
+        default: ""
+  push:
+    paths:
+      - urls.txt
+      - rejected.txt
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python fetch.py
+        env:
+          SEARCHES: ${{ github.event.inputs.searches }}
+          PEXELS_KEY: ${{ secrets.PEXELS_KEY }}
+          PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
+          UNSPLASH_KEY: ${{ secrets.UNSPLASH_KEY }}
+          RAWG_KEY: ${{ secrets.RAWG_KEY }}
+      - name: Commit results
+        run: |
+          git config user.name "image-fetcher"
+          git config user.email "image-fetcher@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Update images"
+          git push
