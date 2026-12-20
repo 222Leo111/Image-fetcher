@@ -44,7 +44,7 @@ const S=new T.Scene();S.background=new T.Color(0x9cc4e8);S.fog=new T.Fog(0xb8d4e
 const cam=new T.PerspectiveCamera(70,1,.1,2500);cam.rotation.order='YXZ';
 function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',rs);rs();
-S.add(new T.HemisphereLight(0xdfeeff,0x6d8a4c,.95));
+S.add(new T.HemisphereLight(0xeaf2ff,0xb8bec6,1.05));
 const sun=new T.DirectionalLight(0xfff1d6,.85);sun.position.set(60,90,40);S.add(sun);
 
 /* ---------- helpers ---------- */
@@ -109,7 +109,7 @@ B(0,-36,2.2,7,.16,0xb9bcc0,0,false);
 /* ---------- trees ---------- */
 const fo=[],pi=[],AC=[0xf2b01e,0xe8741a,0xc1272d,0xd84a1b,0xf5c518];
 function tree(x,z,k,s,c){const y=tH(x,z);CI.push([x,z,.45*s]);k?fo.push([x,y,z,s,c]):pi.push([x,y,z,s])}
-[[0,-4,1,1.3,0],[-14,-32,1,1.6,0],[-22,-38,1,1.7,2],[14,-40,1,1.7,0],[24,-34,1,1.5,2],[-30,-34,0,1.4],[19,-45,0,1.3],
+[[0,-4,1,.6,2],[-14,-32,1,1.6,0],[-22,-38,1,1.7,2],[14,-40,1,1.7,0],[24,-34,1,1.5,2],[-30,-34,0,1.4],[19,-45,0,1.3],
  [-12,9,1,.55,1],[12,9,1,.55,1],[31,12,1,1.2,2],[-38,8,0,1.2],[-30,-16,1,1.1,4],[36,-40,1,1.3,1],[-26,24,1,1,3],[22,30,1,1,1],[-8,38,1,1,4],[10,40,0,1.2],[-320,-70,1,1.3,0],[-250,-70,1,1.3,2],[-320,-40,1,1.2,4],[-250,-40,1,1.4,1],[-285,-95,0,1.2],[-285,-14,0,1.3]]
  .forEach(a=>tree(a[0],a[1],a[2],a[3],AC[a[4]||0]));
 B(-9,2,7,1.2,1,0x2f7d32);B(9,2,7,1.2,1,0x2f7d32);CY(-14,3,1.2,.5,RED,0,true);CY(14,3,1.2,.5,RED,0,true);tree(-14,3,1,.7,0xe8741a);tree(14,3,1,.7,0xf2b01e);
@@ -159,8 +159,8 @@ CY(0,17,1.5,1.1,WH,.12,true);CY(0,17,1.62,.12,0xdfe3e8,1.22);CY(0,17,1.53,.3,RED
 CY(-8,18,.7,9,WH,0,true);CY(8,18,.7,9,WH,0,true);
 B(-11,27,12,4,.35,0xe9ebef,4.5,false);B(9.5,27,13,4,.35,0xe9ebef,4.5,false);B(-11,25,12,.3,.15,RED,4.85,false);B(9.5,25,13,.3,.15,RED,4.85,false);
 const L1=new T.PointLight(0xffe2b0,.9,16);L1.position.set(0,2,17);S.add(L1);
-const L2=new T.PointLight(0xffffff,.7,40);L2.position.set(-2,7,17);S.add(L2);
-const L3=new T.PointLight(0xffffff,.7,40);L3.position.set(-2,7,27);S.add(L3);
+const L2=new T.PointLight(0xffffff,.3,40);L2.position.set(-2,7,17);S.add(L2);
+const L3=new T.PointLight(0xffffff,.3,40);L3.position.set(-2,7,27);S.add(L3);
 function suit(x,z,ry,s=1.15){const g=new T.Group(),r=M(0xb3202a),y=M(0xe0b23a);
  const a=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q);return q};
  for(const sx of[-.17,.17]){a(new T.BoxGeometry(.24,.5,.28),r,sx,.55,0);a(new T.BoxGeometry(.22,.45,.26),y,sx,.2,0);a(new T.BoxGeometry(.17,.62,.19),r,sx*2.6,1.4,0);a(new T.SphereGeometry(.15,8,6),y,sx*2.4,1.75,0)}
