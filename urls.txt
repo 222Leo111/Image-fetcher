@@ -26,3 +26,9 @@ recroom: Rec Center hallway
 recroom: Rec Center cafe
 recroom: Rec Center theater
 recroom: Merch Booth
+fortnite: Chapter 2 Season 4 map
+fortnite: Season 4 map
+fortnite: Chapter 2 map
+fortnite: Doom's Domain
+fortnite: Pleasant Park
+fortnite: Nexus War
