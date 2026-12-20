@@ -52,7 +52,7 @@ function W(ax,f,a0,a1,h,gaps=[],c=M(0xe6e3dc),lh=3.6){let a=a0;for(const g of[..
 {const l=mk(new T.CircleGeometry(60,40),M(0x2e6fae,{emissive:0x0f2f55}),-150,.02,10);l.rotation.x=-PI/2}
 for(let i=0;i<14;i++){const a=i/14*PI*2,r=1200+(i%3)*60,h=160+((i*37)%110);mk(new T.ConeGeometry(160+(i*13)%60,h,7),M(0x6f8fa8),Math.cos(a)*r,h/2-20,Math.sin(a)*r)}
 /* roads, compound, plaza */
-const AS=(w,d)=>tiled((g,w2,h2)=>{g.fillStyle='#4a4d52';g.fillRect(0,0,w2,h2);for(let i=0;i<260;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.12)';g.fillRect(Math.random()*w2,Math.random()*h2,2,2)}},w,d,10);B(34,-9,182,66,.06,AS(182,66));B(0,-115,8,150,.06,AS(8,150));
+const AS=(w,d)=>tiled((g,w2,h2)=>{g.fillStyle='#4a4d52';g.fillRect(0,0,w2,h2);for(let i=0;i<260;i++){g.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.06)';g.fillRect(Math.random()*w2,Math.random()*h2,2,2)}},w,d,10);B(34,-9,182,66,.06,AS(182,66));B(0,-115,8,150,.06,AS(8,150));
 for(let i=0;i<14;i++)B(0,-180+i*10,.3,4,.02,0xe3b82a,.07);
 for(let i=0;i<16;i++){B(40+i*5,6,2.4,.25,.02,0xeeeeee,.07);B(40+i*5,14,2.4,.25,.02,0xeeeeee,.07)}
 B(80,10,90,.25,.02,0xeeeeee,.07);B(80,16,90,.25,.02,0xeeeeee,.07);
@@ -103,18 +103,18 @@ for(const x of[-14,6])CY(x,19,1.4,.5,RED,0,1);
 const lamp=(x,z)=>{CY(x,z,.12,6,0x30343a,0,1,null,8);mk(new T.SphereGeometry(.35,8,6),M(0xfff3c4,{emissive:0xfff3c4}),x,6.1,z)};
 [[-14,-14],[14,-14],[-14,12],[14,12],[-45,-30],[45,-30],[30,0],[30,20],[-30,20]].forEach(a=>lamp(a[0],a[1]));
 /* hangar */
-{const hx=87,hz=-14,HW=M(0xe9e6df),G=[[74.5,81.5],[92.5,99.5]];
+{const hx=87,hz=-14,HW=M(0xc9c6bf),G=[[74.5,81.5],[92.5,99.5]];
  W('x',-2,67,107,9,G,HW,6.5);W('x',-26,67,107,9,[],HW);W('z',67,-26,-2,9,[],HW);W('z',107,-26,-2,9,[],HW);
- B(hx,hz,40.6,24.6,.5,WHM,9);B(hx,hz,41.2,25.2,.6,RED,9.5);B(hx,hz,39,23,.04,0x8d9096,.05);
+ B(hx,hz,40.6,24.6,.5,M(0xb4b8be),9);B(hx,hz,41.2,25.2,.6,RED,9.5);B(hx,hz,39,23,.04,0x8d9096,.05);
  for(const[a,b]of[[66.7,74.5],[81.5,92.5],[99.5,107.3]])B((a+b)/2,-1.7,b-a,.3,1.8,0x7a1a22);B(hx,-26.3,40.6,.3,1.8,0x7a1a22);B(66.7,hz,.3,24.6,1.8,0x7a1a22);B(107.3,hz,.3,24.6,1.8,0x7a1a22);
  for(const x of[75,87,99])B(x,hz,9,20,.5,M(0x6b7a90,{emissive:0x10151f}),9.6);
- for(let x=72;x<=102;x+=10)B(x,hz,.6,18,.1,M(0xffffff,{emissive:0xffffff}),8.8);
+ for(let x=72;x<=102;x+=10)B(x,hz,.6,18,.1,M(0xf2f2f2,{emissive:0xd8d8d8}),8.8);
  for(const x of[78,96])B(x,-1.6,7.6,.1,.3,RED,6.5);
  sign(87,7.8,-1.8,7,2.2,0);
  const plane=(x,z)=>{B(x,z,1.6,10,1.4,WH,1.2,1);B(x,z+1,11,1.8,.2,RED,1.8);B(x,z-4.2,4,1,.2,RED,2.2)};plane(95,-36);plane(105,-36);plane(115,-36);plane(96,-15);
  B(76,-12,3,7,2.6,0xc9ccd1,.4,1);B(76,-8.4,2.6,1.8,2,RED,.4,1);B(70,-22,5,2,1.4,0x2c323b,0,1);B(103,-23,4,3,2.2,0x7a1a22,0,1);B(70,-6,2,2,1.2,0xc9a46a,0,1);
  B(60,-4,3,7,2.4,0xc9ccd1,.4,1);B(60,-.5,2.6,1.6,2,RED,.4,1);
- const L=new T.PointLight(0xffffff,.5,45);L.position.set(hx,7.5,hz);S.add(L)}
+ const L=new T.PointLight(0xffffff,.25,45);L.position.set(hx,7.5,hz);S.add(L)}
 /* helipad + radio tower */
 CY(-62,-14,8.5,.2,0x6f757b);CY(-62,-14,7.6,.22,0x2b2f33);
 {const r=mk(new T.RingGeometry(6,6.4,32),M(0xe3b82a,{side:T.DoubleSide}),-62,.36,-14);r.rotation.x=-PI/2}
