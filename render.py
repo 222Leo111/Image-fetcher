@@ -6,10 +6,10 @@ for f in glob.glob("renders/*"):
 log = []
 
 JS = """({ex,ez,tx,tz,eh,th})=>{
- px=ex;pz=ez;py=gh(ex,ez)+eh-1.7;
+ px=ex;pz=ez;const G=typeof gh==='function'?gh:()=>0;py=G(ex,ez)+eh-1.7;
  const dx=tx-ex,dz=tz-ez;
  yaw=Math.atan2(-dx,-dz);
- pit=Math.atan2(gh(tx,tz)+th-(py+1.7),Math.hypot(dx,dz));
+ pit=Math.atan2(G(tx,tz)+th-(py+1.7),Math.hypot(dx,dz));
  ov.style.display='none';}"""
 
 
@@ -35,8 +35,8 @@ def run():
             pg.on("console", lambda m, t=tag: log.append(f"[{t}] {m.type}: {m.text}"))
             pg.on("pageerror", lambda e, t=tag: log.append(f"[{t}] PAGEERROR: {e}"))
             pg.goto("file://" + os.path.abspath(html), wait_until="load")
-            pg.wait_for_function("typeof gh === 'function'", timeout=90000)
-            pg.evaluate("()=>{for(const i of ['zone','mb','map','touch'])document.getElementById(i).style.display='none'}")
+            pg.wait_for_function("typeof step === 'function' || typeof gh === 'function'", timeout=90000)
+            pg.evaluate("()=>{for(const i of ['zone','mb','map','touch']){const e=document.getElementById(i);if(e)e.style.display='none'}}")
             for name, ex, ez, tx, tz, eh, th in views:
                 pg.evaluate(JS, dict(ex=ex, ez=ez, tx=tx, tz=tz, eh=eh, th=th))
                 pg.wait_for_timeout(2500)
