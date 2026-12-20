@@ -19,6 +19,3 @@ fortnite: Stark Industries front
 fortnite: Stark Industries map
 fortnite: Nexus War map
 marvel: Stark Tower
-steam: Rec Room
-rawg: Rec Room
-search: Rec Room game screenshot
