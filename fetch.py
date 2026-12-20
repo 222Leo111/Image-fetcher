@@ -18,6 +18,12 @@ KEYS = {k: os.environ.get(k, "").strip() for k in ("PEXELS_KEY", "PIXABAY_KEY", 
 
 os.makedirs(OUT, exist_ok=True)
 
+if os.path.exists("render.txt"):
+    import subprocess, sys
+    subprocess.run([sys.executable, "render.py"], check=False)
+    if os.path.exists("RENDER_ONLY"):
+        raise SystemExit(0)
+
 
 def read_lines(path):
     if not os.path.exists(path):

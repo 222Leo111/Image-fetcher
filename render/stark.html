@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stark Industries — Walkable Replica</title>
+<meta name="claude:search" content="A first-person 3D walkable replica of the Stark Industries campus from Fortnite: autumn lakeside plateau, glass-fronted HQ with lobby and workshop, garage with buses, radio tower with helipad. WASD and mouse on PC, joystick and drag-look on mobile. Also called a Fortnite POI explorer or walking sim.">
+<style>
+:root{--bg:rgba(12,16,26,.84);--fg:#f2f5fa;--ac:#d4252d;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:rgba(8,11,18,.88)}}
+:root[data-theme="dark"]{--bg:rgba(8,11,18,.88)}
+html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{display:block;width:100%;height:100%}
+#zone{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));background:var(--bg);padding:7px 13px;border-radius:6px;border-left:4px solid var(--ac);font-weight:600;font-size:14px}
+#map{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:150px;height:150px;border-radius:50%;border:3px solid var(--bg)}
+.t #map{width:110px;height:110px}
+#touch{display:none}.t #touch{display:block}
+#joy{position:fixed;left:calc(26px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5)}
+#knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.7)}
+.b{position:fixed;right:calc(26px + env(safe-area-inset-right));width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(212,37,45,.7);color:#fff;font:700 14px system-ui;touch-action:none}
+#bj{bottom:calc(40px + env(safe-area-inset-bottom))}#br{bottom:calc(128px + env(safe-area-inset-bottom));width:60px;height:60px;right:calc(33px + env(safe-area-inset-right))}
+#br.on{background:#fff;color:#111}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,9,16,.7);padding:20px;box-sizing:border-box}
+.card{max-width:420px;background:var(--bg);border-top:5px solid var(--ac);padding:26px 28px;border-radius:8px}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:.5px;font-style:italic}
+.card p{margin:0 0 12px;line-height:1.5;font-size:15px}
+#go{background:var(--ac);color:#fff;border:0;padding:12px 28px;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer}
+#mb{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:700 13px system-ui;cursor:pointer}
+#mo{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(6,9,16,.88)}
+#mapc{width:min(92vw,78vh);height:min(92vw,78vh);border:3px solid var(--bg);border-radius:6px;image-rendering:pixelated}
+#mh{font-size:13px;opacity:.8}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="zone">Stark Industries</div><button id="mb">Map (M)</button><div id="mo"><canvas id="mapc" width="640" height="640"></canvas><div id="mh">Tap or press M to close</div></div>
+<canvas id="map" width="150" height="150"></canvas>
+<div id="touch"><div id="joy"><div id="knob"></div></div><button class="b" id="bj">Jump</button><button class="b" id="br">Run</button></div>
+<div id="ov"><div class="card"><h1>STARK INDUSTRIES</h1><p>A walkable replica of the lakeside campus: plaza, HQ lobby and workshop, garage, radio tower and helipad. Take the west road down off the plateau to reach Pleasant Park.</p><p id="help"></p><button id="go">Enter</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),T=THREE,PI=Math.PI;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classList.add('t');
+$('help').innerHTML=TOUCH?'Left stick to move, drag anywhere else to look. Use Jump and Run, and the Map button for the island.':'Click Enter, then WASD to move, mouse to look, Shift to run, Space to jump, Esc to pause, M for the map.';
+const cv=$('c'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const S=new T.Scene();S.background=new T.Color(0x9cc4e8);S.fog=new T.Fog(0xb8d4ee,150,1000);
+const cam=new T.PerspectiveCamera(70,1,.1,2500);cam.rotation.order='YXZ';
+function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+S.add(new T.HemisphereLight(0xdfeeff,0x6d8a4c,.95));
+const sun=new T.DirectionalLight(0xfff1d6,.85);sun.position.set(60,90,40);S.add(sun);
+
+/* ---------- helpers ---------- */
+const mc={};function M(c,o){const k=c+(o?JSON.stringify(o):'');return mc[k]||(mc[k]=new T.MeshLambertMaterial(Object.assign({color:c},o||{})))}
+const BX=[],CI=[],RD=[];
+function mk(g,m,x,y,z){const q=new T.Mesh(g,m);q.position.set(x,y,z);S.add(q);return q}
+function B(x,z,w,d,h,c,y=0,col=true,o){const q=mk(new T.BoxGeometry(w,h,d),M(c,o),x,y+h/2,z);if(col)BX.push([x-w/2,x+w/2,z-d/2,z+d/2,y,y+h]);return q}
+function CY(x,z,r,h,c,y=0,col=false,o,seg=24){const q=mk(new T.CylinderGeometry(r,r,h,seg),M(c,o),x,y+h/2,z);if(col)CI.push([x,z,r]);return q}
+function P(x0,x1,z0,z1,c,y=.02,h=.04){RD.push([x0,x1,z0,z1]);return B((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,h,c,y,false)}
+const RED=0xa3181f,WH=0xf1f2f4,GLC=0x3d8fe0;
+const GL=M(GLC,{transparent:true,opacity:.6,emissive:0x0b2e5c,side:T.DoubleSide});
+function W(ax,f,a0,a1,h,c,gs=[],band=0,dh=3.4){let a=a0;for(const g of [...gs,[a1,a1]]){
+ if(g[0]>a){const l=g[0]-a,m=(a+g[0])/2;
+  if(ax=='x'){B(m,f,l,.6,h,c);band&&B(m,f,l,.7,band,RED,0,false)}else{B(f,m,.6,l,h,c);band&&B(f,m,.7,l,band,RED,0,false)}}
+ if(g[1]>g[0]&&dh<h){const l=g[1]-g[0],m=(g[0]+g[1])/2;ax=='x'?B(m,f,l,.6,h-dh,c,dh,false):B(f,m,.6,l,h-dh,c,dh,false)}
+ a=g[1]}}
+function win(x,y,z,w,h,ry){const q=mk(new T.PlaneGeometry(w,h),GL,x,y,z);q.rotation.y=ry||0}
+function rod(a,b,r,c){const d=new T.Vector3().subVectors(b,a),L=d.length(),q=mk(new T.CylinderGeometry(r,r,L,6),M(c),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+
+/* ---------- terrain ---------- */
+const PX=-285,PZ=-55,PY=-20,LW=-20;
+const HL=[[-55,-88,24,13],[58,-78,18,10],[-8,-92,16,8],[-92,-50,16,8],[95,-25,16,7]];
+const RP=[[-46,-4],[-150,-4],[-190,-40],[-222,-55]];
+function sdist(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)}
+function rd(x,z){let d=1e9;for(let i=0;i<3;i++)d=Math.min(d,sdist(x,z,RP[i],RP[i+1]));return d}
+function tH(x,z){const r=Math.hypot(x,z+15),m=ss(60,90,Math.hypot(x*.9,z));
+ let lf=20-20*ss(112,126,r);
+ if(x<-96){const c=1-ss(5,10,Math.abs(z+4));lf=lf*(1-c)+20*(1-ss(-100,-150,x))*c}
+ const dd=Math.hypot((x+181)/540,(z-277)/560)+.06*Math.sin(x*.011)*Math.cos(z*.013)+.05*Math.sin(z*.02+1)+.04*Math.sin(x*.027+z*.019);
+ let h=LW+lf+(1.6*Math.sin(x*.031)*Math.sin(z*.027)*ss(70,140,Math.hypot(x-PX,z-PZ))-16*ss(.88,1.04,dd))*(1-lf/20);
+ for(const q of HL)h+=m*q[3]*Math.exp(-((x-q[0])**2+(z-q[1])**2)/(q[2]*q[2]));
+ h+=m*.3*Math.sin(x*.09)*Math.sin(z*.11)*lf/20;h-=5*Math.exp(-((x-22)**2+(z+100)**2)/196);return h}
+const HP=[-49,-8,6.5];
+function gh(x,z){let h=tH(x,z);if((x-HP[0])**2+(z-HP[1])**2<HP[2]*HP[2])h=Math.max(h,2.5);
+ if(z>-10&&z<-6&&x<-34&&x>-42.5)h=Math.max(h,2.5*(-34-x)/8.5);return h}
+{const G=new T.PlaneGeometry(1260,1260,340,340);G.rotateX(-PI/2);G.translate(-180,0,285);
+ const p=G.attributes.position,col=[],c=new T.Color();
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=tH(x,z);p.setY(i,y);
+  const n=Math.sin(x*.21)*Math.cos(z*.17)*.5+.5;c.setHSL(.27+.02*n,.5,.36+.07*n);
+  if(z<-50&&n>.7)c.setHSL(.09,.45,.38);
+  const r=Math.hypot(x,z+15);if(y<-1&&r>106&&r<130)c.set(0x8a6a45);if(y<-22.2)c.set(0xc8b27d);if(y<-23.6)c.set(0x6a6254);if(y>-3&&Math.hypot(x-22,z+100)<28)c.set(0xc8b27d);if(rd(x,z)<4.5)c.set(0x45484d);col.push(c.r,c.g,c.b)}
+ G.setAttribute('color',new T.Float32BufferAttribute(col,3));G.computeVertexNormals();
+ S.add(new T.Mesh(G,new T.MeshLambertMaterial({vertexColors:true})))}
+mk(new T.PlaneGeometry(6000,6000),M(0x2e6fae,{emissive:0x0f2f55}),-180,-24.5,285).rotation.x=-PI/2;mk(new T.CircleGeometry(24,32),M(0x2e6fae,{emissive:0x0f2f55}),22,-.45,-100).rotation.x=-PI/2;
+for(let i=0;i<16;i++){const a=i/16*PI*2+.2,r=1100+(i%3)*50,h=150+((i*37)%110);mk(new T.ConeGeometry(150+(i*13)%60,h,7),M(0x6f8fa8),-180+Math.cos(a)*r,h/2-30,285+Math.sin(a)*r)}
+
+/* ---------- ground slabs, roads ---------- */
+P(-46,64,-40,10,0x45484d);P(-4,4,-48,-40,0x45484d);P(-30,26,8,42,0xa8a39a,.05);P(-3,3,-8,-4,0x45484d);
+for(let i=0;i<8;i++)B(0,-47+i*5,.25,2.5,.02,0xe3b82a,.07,false);
+function zeb(x,z,vert){for(let i=-3;i<=3;i++)vert?B(x,z+i*1.1,3.2,.55,.02,0xeeeeee,.07,false):B(x+i*1.1,z,.55,3.2,.02,0xeeeeee,.07,false)}
+zeb(0,-11,0);zeb(0,3,0);zeb(-9,-4,1);zeb(9,-4,1);
+CY(0,-4,4.2,.3,0xbfc3c8,0,true);CY(0,-4,3.7,.32,0x4f8f3a,.02);
+function lamp(x,z){CY(x,z,.1,5,0x30343a,0,true,null,8);mk(new T.SphereGeometry(.3,8,6),M(0xfff3c4,{emissive:0xfff3c4}),x,5.1,z)}
+[[-8,-14],[8,-14],[-8,6],[8,6],[5,-30],[-5,-30],[24,-2],[-24,-2]].forEach(a=>lamp(a[0],a[1]));
+/* guard booth */
+B(8,-34,3.4,3.4,2.4,RED);B(8,-34,3.5,3.5,.7,WH,2.4,false);B(8,-34,3.9,3.9,.35,RED,3.1,false);
+for(const wz of[-35.72,-32.28])B(8,wz,2.4,.08,1,GLC,1.2,false,{transparent:true,opacity:.6});
+for(const sg of[-1,1]){B(sg*2.2,-36,.7,.7,1.1,0xe8731a);for(let i=0;i<6;i++)B(sg*(2.6+i*.4),-36,.4,.12,.12,i%2?RED:WH,1,false)}
+B(0,-36,2.2,7,.16,0xb9bcc0,0,false);
+
+/* ---------- trees ---------- */
+const fo=[],pi=[],AC=[0xf2b01e,0xe8741a,0xc1272d,0xd84a1b,0xf5c518];
+function tree(x,z,k,s,c){const y=tH(x,z);CI.push([x,z,.45*s]);k?fo.push([x,y,z,s,c]):pi.push([x,y,z,s])}
+[[0,-4,1,1.3,0],[-14,-32,1,1.6,0],[-22,-38,1,1.7,2],[14,-40,1,1.7,0],[24,-34,1,1.5,2],[-30,-34,0,1.4],[19,-45,0,1.3],
+ [-12,9,1,.55,1],[12,9,1,.55,1],[31,12,1,1.2,2],[-38,8,0,1.2],[-30,-16,1,1.1,4],[36,-40,1,1.3,1],[-26,24,1,1,3],[22,30,1,1,1],[-8,38,1,1,4],[10,40,0,1.2],[-320,-70,1,1.3,0],[-250,-70,1,1.3,2],[-320,-40,1,1.2,4],[-250,-40,1,1.4,1],[-285,-95,0,1.2],[-285,-14,0,1.3]]
+ .forEach(a=>tree(a[0],a[1],a[2],a[3],AC[a[4]||0]));
+B(-9,2,7,1.2,1,0x2f7d32);B(9,2,7,1.2,1,0x2f7d32);CY(-14,3,1.2,.5,RED,0,true);CY(14,3,1.2,.5,RED,0,true);tree(-14,3,1,.7,0xe8741a);tree(14,3,1,.7,0xf2b01e);
+{let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;let n=0;
+ for(let i=0;i<1400&&n<260;i++){const x=(rnd()-.5)*250,z=(rnd()-.5)*250-15;
+  if(tH(x,z)<.3||(x>-68&&x<68&&z>-50&&z<50))continue;
+  tree(x,z,rnd()<.3?0:1,.8+rnd()*.7,AC[Math.floor(rnd()*5)]);n++}}
+{let s2=11;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647,GC=[0x3f8f3a,0x4fa045,0x6aa84a,0xc98a1e,0xd2661a];
+ for(let i=0,n=0;i<5000&&n<520;i++){const x=-720+r2()*1020,z=-280+r2()*1110,h=tH(x,z);
+  if(h>-19||h<-21.5||Math.hypot(x-PX,z-PZ)<95||rd(x,z)<9||Math.hypot(x,z+15)<138)continue;
+  tree(x,z,r2()<.35?0:1,.9+r2()*.8,GC[Math.floor(r2()*5)]);n++}}
+{const D=new T.Object3D();
+ const inst=(g,m,arr,fn,colored)=>{const im=new T.InstancedMesh(g,m,arr.length);arr.forEach((a,i)=>{D.rotation.set(0,0,0);fn(a);D.updateMatrix();im.setMatrixAt(i,D.matrix);if(colored)im.setColorAt(i,new T.Color(a[4]))});im.frustumCulled=false;S.add(im)};
+ inst(new T.CylinderGeometry(.25,.4,1,6),M(0x6b4a2f),[...fo,...pi],a=>{D.position.set(a[0],a[1]+1.75*a[3],a[2]);D.scale.set(a[3],3.5*a[3],a[3])});
+ inst(new T.IcosahedronGeometry(1,1),M(0xffffff),fo,a=>{D.position.set(a[0],a[1]+4.6*a[3],a[2]);D.scale.set(3.2*a[3],2.7*a[3],3.2*a[3])},1);
+ inst(new T.ConeGeometry(2.4,7,8),M(0x2e6b3a),pi,a=>{D.position.set(a[0],a[1]+4.7*a[3],a[2]);D.scale.setScalar(a[3])})}
+
+/* ---------- HQ ---------- */
+// shell
+W('x',12,-20,16,9,WH,[[-6,6]],1.2,8.6);W('x',32,-20,16,9,WH,[[-2,2]],1.2);
+W('z',-20,12,32,9,WH,[],1.2);W('z',16,12,32,9,WH,[],1.2);W('x',22,-20,16,8.6,WH,[[-3,3]],0);
+B(0,12,12,.6,3,WH,9,false);
+B(-2,22,36,20,.04,0x1b1e25,.08,false);
+B(-2,22,36.8,20.8,.4,0xe9ebef,8.6,false);
+B(-2,11.6,37.4,.5,.6,RED,9,false);B(-2,32.4,37.4,.5,.6,RED,9,false);B(-20.4,22,.5,21,.6,RED,9,false);B(16.4,22,.5,21,.6,RED,9,false);
+B(9,22,12,8,.25,0x2f78c8,9.1,false,{emissive:0x0a2a55});
+// curved glass lobby tower
+{const gp=(a,l,h,y)=>mk(new T.CylinderGeometry(6,6,h,16,1,true,a,l),GL,0,y,12);
+ gp(PI/2,PI/2-.22,12,6);gp(PI+.22,PI/2-.22,12,6);gp(PI-.22,.44,8.6,7.7);
+ for(const y of[3.6,7.8])mk(new T.CylinderGeometry(6.08,6.08,.3,28,1,true,PI/2,PI),M(WH),0,y,12);
+ mk(new T.CylinderGeometry(6.35,6.35,.7,28,1,false,PI/2,PI),M(RED),0,12.1,12);mk(new T.CylinderGeometry(5.9,5.9,.1,28,1,false,PI/2,PI),M(WH),0,12.5,12);
+ mk(new T.CylinderGeometry(6,6,.04,28,1,false,PI/2,PI),M(0x1b1e25),0,.1,12);
+ for(let i=0;i<=22;i++){const th=PI/2+i*PI/22;if(Math.abs(th-PI)<.3)continue;CI.push([6*Math.sin(th),12+6*Math.cos(th),.7])}
+ B(-6,12,1.2,1.2,12,WH);B(6,12,1.2,1.2,12,WH)}
+// facade windows
+[-17,-13,-9].forEach(x=>win(x,5.8,11.65,3.4,3.6));[9.5,13].forEach(x=>win(x,5.8,11.65,3,3.6));
+[16,20,26,30].forEach(z=>{win(-20.4,5.2,z,3,3.4,PI/2);win(16.4,5.2,z,3,3.4,PI/2)});
+// sign
+{const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.fillStyle='#b3202a';g.fillRect(0,0,512,160);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(8,8,496,144);
+ g.fillStyle='#fff';g.font='italic 800 62px system-ui,sans-serif';g.textAlign='center';g.fillText('STARK',256,76);g.font='italic 700 46px system-ui,sans-serif';g.fillText('INDUSTRIES',256,128);
+ const sm=new T.MeshBasicMaterial({map:new T.CanvasTexture(c)});for(const[w,h,x,y,z]of[[8,2.5,-13,7.8,11.6],[4.4,1.4,0,9.3,5.78],[6,1.9,-9,6.5,31.62]])mk(new T.PlaneGeometry(w,h),sm,x,y,z).rotation.y=PI}
+B(0,6.4,5,1.2,8.6,WH,3.4,false);
+// lobby props
+B(-11,16,7,1.4,1.1,0x2c323b);B(-11,16,7.2,1.6,.1,RED,1.1,false);
+const RING=mk(new T.TorusGeometry(2.4,.14,10,40),M(0xf1f2f4),0,.14,17);RING.rotation.x=PI/2;
+CY(0,17,1.5,1.1,WH,.12,true);CY(0,17,1.62,.12,0xdfe3e8,1.22);CY(0,17,1.53,.3,RED,.5,false);
+CY(-8,18,.7,9,WH,0,true);CY(8,18,.7,9,WH,0,true);
+B(-11,27,12,4,.35,0xe9ebef,4.5,false);B(9.5,27,13,4,.35,0xe9ebef,4.5,false);B(-11,25,12,.3,.15,RED,4.85,false);B(9.5,25,13,.3,.15,RED,4.85,false);
+const L1=new T.PointLight(0xffe2b0,.9,16);L1.position.set(0,2,17);S.add(L1);
+const L2=new T.PointLight(0xffffff,.7,40);L2.position.set(-2,7,17);S.add(L2);
+const L3=new T.PointLight(0xffffff,.7,40);L3.position.set(-2,7,27);S.add(L3);
+function suit(x,z,ry,s=1.15){const g=new T.Group(),r=M(0xb3202a),y=M(0xe0b23a);
+ const a=(geo,m,px,py,pz)=>{const q=new T.Mesh(geo,m);q.position.set(px,py,pz);g.add(q);return q};
+ for(const sx of[-.17,.17]){a(new T.BoxGeometry(.24,.5,.28),r,sx,.55,0);a(new T.BoxGeometry(.22,.45,.26),y,sx,.2,0);a(new T.BoxGeometry(.17,.62,.19),r,sx*2.6,1.4,0);a(new T.SphereGeometry(.15,8,6),y,sx*2.4,1.75,0)}
+ a(new T.BoxGeometry(.64,.72,.4),r,0,1.5,0);a(new T.BoxGeometry(.3,.12,.42),y,0,1.2,0);
+ const rc=a(new T.CylinderGeometry(.1,.1,.04,12),M(0xbff4ff,{emissive:0x7fe0ff}),0,1.6,.21);rc.rotation.x=PI/2;
+ a(new T.BoxGeometry(.28,.3,.3),y,0,2.05,0);a(new T.BoxGeometry(.2,.04,.05),M(0xffffff,{emissive:0xffffff}),0,2.08,.16);a(new T.BoxGeometry(.3,.1,.3),r,0,2.22,0);
+ g.scale.setScalar(s);g.position.set(x,.3,z);g.rotation.y=ry;S.add(g);CY(x,z,.65,.3,0x2c323b,0,true)}
+suit(9,17,PI);suit(-14,24.5,PI);suit(-10,24.5,PI);suit(12.5,24.5,PI);
+// workshop
+B(-15,29.5,5,1.6,1,0x3b434d);B(-15,29.5,5.2,1.8,.1,0xcfd5dc,1,false);B(10,30,6,1.6,1,0x3b434d);B(10,30,6.2,1.8,.1,0xcfd5dc,1,false);
+CY(0,27,1.6,1,0x2c323b,0,true);CY(0,27,1.4,.05,0x7fe9ff,1,false,{emissive:0x2aa8d8,transparent:true,opacity:.7});
+const HOLO=mk(new T.IcosahedronGeometry(.8,1),M(0x7fe9ff,{wireframe:true,emissive:0x7fe9ff}),0,1.9,27);
+B(15.3,27,1.2,6,2.6,0x1b1f26);B(15.3,27,.05,5.8,.3,0x5fe0ff,1.4,false,{emissive:0x5fe0ff});
+for(const x of[-7,-4]){CY(x,30.8,.4,.5,0xe08a1e,0,true);B(x,30.8,.2,.2,1.6,0xe08a1e,.5,false);B(x+.45,30.8,1,.2,.2,0xe08a1e,2,false)}
+
+/* ---------- garage ---------- */
+W('x',-6,26,50,6,WH,[[28,33],[36,41],[44,49]],1,4.5);W('x',-22,26,50,6,WH,[],1);W('z',26,-22,-6,6,WH,[],1);W('z',50,-22,-6,6,WH,[],1);
+B(38,-14,24.8,16.8,.4,0xe9ebef,6,false);[31,38,45].forEach(x=>B(x,-14,6,12,.2,0x1d4f9c,6.4,false,{emissive:0x0a2250}));
+B(38,-5.7,25,.5,.5,RED,6,false);B(38,-22.3,25,.5,.5,RED,6,false);
+B(38,-14,24,16,.04,0x8a8d92,.08,false);B(38,-21,20,1,2.2,0x555c66);
+const L4=new T.PointLight(0xffffff,.8,32);L4.position.set(38,5,-14);S.add(L4);
+function car(x,z,al,c){const g=new T.Group();
+ const a=(w,h,d,col,px,py,pz)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),M(col));q.position.set(px,py,pz);g.add(q)};
+ a(4.2,.7,1.8,c,0,.65,0);a(2.2,.6,1.6,0x20262e,-.2,1.25,0);
+ for(const sx of[-1.4,1.4])for(const sz of[-.9,.9]){const w=new T.Mesh(new T.CylinderGeometry(.35,.35,.3,10),M(0x111111));w.rotation.x=PI/2;w.position.set(sx,.35,sz);g.add(w)}
+ g.position.set(x,0,z);if(al)g.rotation.y=PI/2;S.add(g);
+ BX.push(al?[x-1,x+1,z-2.2,z+2.2,0,1.6]:[x-2.2,x+2.2,z-1,z+1,0,1.6])}
+car(31,-15,1,0xc1272d);car(38,-15,1,0xc9ccd1);car(45,-15,1,0x1d1f24);
+car(-34,16,0,0xc1272d);car(30,-3,0,0xe3b82a);car(52,6,0,0xc9ccd1);
+[-28,-32,-36].forEach(z=>{B(36,z,11,2.6,3,0x2c62c9,.5);B(36,z,11.1,2.64,.9,0x1b2a40,1.7,false)});
+
+/* ---------- radio tower + helipad ---------- */
+{const tx=-30,tz=-6;CY(tx,tz,4,8,WH,0,true);CY(tx,tz,4.05,1.5,0x2b3036,3);CY(tx,tz,4.1,1,RED,0);CY(tx,tz,4.4,.4,RED,8);
+ for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])rod(V(tx+sx*2,8.4,tz+sz*2),V(tx,25,tz),.12,0xb3202a);
+ for(const y of[12,16,20]){const w=2*(1-(y-8.4)/16.6)+.1;[[-1,0],[1,0],[0,-1],[0,1]].forEach(d=>d[0]?rod(V(tx+d[0]*w,y,tz-w),V(tx+d[0]*w,y,tz+w),.07,0xb3202a):rod(V(tx-w,y,tz+d[1]*w),V(tx+w,y,tz+d[1]*w),.07,0xb3202a))}
+ const dish=mk(new T.SphereGeometry(1.8,14,8,0,PI*2,0,PI/2),M(WH,{side:T.DoubleSide}),tx+.8,21,tz);dish.rotation.z=-1.2;
+ const pl=mk(new T.CylinderGeometry(7,7,2.5,8),M(0x6f757b),HP[0],1.25,HP[1]);pl.rotation.y=PI/8;
+ const pd=mk(new T.CylinderGeometry(6.2,6.2,.05,8),M(0x2b2f33),HP[0],2.52,HP[1]);pd.rotation.y=PI/8;
+ const rg=mk(new T.RingGeometry(4.6,5.1,32),M(0xe3b82a,{side:T.DoubleSide}),HP[0],2.56,HP[1]);rg.rotation.x=-PI/2;
+ B(HP[0]-1.8,HP[1],.5,3.6,.04,0xe3b82a,2.55,false);B(HP[0]+1.8,HP[1],.5,3.6,.04,0xe3b82a,2.55,false);B(HP[0],HP[1],3.6,.5,.04,0xe3b82a,2.55,false);
+ mk(new T.BoxGeometry(8.86,.3,4),M(0x8a9096),-38.25,1.1,-8).rotation.z=-.286}
+
+/* ---------- Pleasant Park ---------- */
+function hs(x,z,w,d,c,rc,sd){const h=4.5,x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,fz=sd>0?z1:z0,bz=sd>0?z0:z1;
+ const run=(f,a,b,gs,al)=>{let q=a;for(const g of[...gs,[b,b]]){if(g[0]>q){const l=g[0]-q,m=(q+g[0])/2;al?B(m,f,l,.5,h,c,PY):B(f,m,.5,l,h,c,PY)}if(g[1]>g[0]){const l=g[1]-g[0],m=(g[0]+g[1])/2;al?B(m,f,l,.5,h-2.8,c,PY+2.8,false):B(f,m,.5,l,h-2.8,c,PY+2.8,false)}q=g[1]}};
+ run(fz,x0,x1,[[x-1.1,x+1.1]],1);run(bz,x0,x1,[],1);run(x0,z0,z1,[],0);run(x1,z0,z1,[],0);
+ B(x,z,w,d,.04,0xa08a6a,PY+.02,false);mk(new T.CylinderGeometry(0,w*.8,3.4,4),M(rc),x,PY+h+1.7,z).rotation.y=PI/4;
+ for(const k of[-2.8,2.8])B(x+k,fz+(sd>0?.3:-.3),1.6,.05,1.3,0x5fb4e0,PY+1.6,false)}
+P(-375,-200,-89,-81,0x45484d,PY+.02);P(-375,-200,-29,-21,0x45484d,PY+.02);P(-349,-341,-110,0,0x45484d,PY+.02);P(-229,-221,-110,0,0x45484d,PY+.02);
+P(-307,-263,-67,-43,0x4aa03a,PY+.06);P(-285.2,-284.8,-67,-43,0xeeeeee,PY+.08);P(-307,-263,-67.3,-66.9,0xeeeeee,PY+.08);P(-307,-263,-43.1,-42.7,0xeeeeee,PY+.08);
+for(const gx of[-307,-263]){B(gx,-58.5,.2,.2,2.4,WH,PY,false);B(gx,-51.5,.2,.2,2.4,WH,PY,false);B(gx,-55,.2,7,.2,WH,PY+2.2,false)}
+[[-335,-100,1],[-305,-100,1],[-275,-100,1],[-245,-100,1],[-335,-10,-1],[-305,-10,-1],[-275,-10,-1],[-245,-10,-1],[-360,-55,1]].forEach((a,i)=>hs(a[0],a[1],10,10,[0xe8d9b8,0xd9e2ea,0xe6c9c0,0xcfe0c8][i%4],[0x8e3b2f,0x35527a,0x5a4a3a,0x2f6b4f][i%4],a[2]));
+
+/* ---------- player ---------- */
+const PR=.4;
+function hit(x,z,y){for(let k=0;k<2;k++){
+ for(const b of BX){if(y+1.6<b[4]||y>b[5]-.45)continue;
+  const cx=clamp(x,b[0],b[1]),cz=clamp(z,b[2],b[3]),dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;
+  if(d2<PR*PR){if(d2>1e-8){const d=Math.sqrt(d2),f=(PR-d)/d;x+=dx*f;z+=dz*f}else{const l=x-b[0],r=b[1]-x,u=z-b[2],n=b[3]-z,m=Math.min(l,r,u,n);if(m==l)x=b[0]-PR;else if(m==r)x=b[1]+PR;else if(m==u)z=b[2]-PR;else z=b[3]+PR}}}
+ for(const c of CI){const dx=x-c[0],dz=z-c[1],d2=dx*dx+dz*dz,r=c[2]+PR;if(d2<r*r&&d2>1e-8){const d=Math.sqrt(d2),f=(r-d)/d;x+=dx*f;z+=dz*f}}}
+ return[x,z]}
+const K={};let yaw=PI,pit=0,px=0,py=0,pz=-42,vy=0,run=false,jump=false,started=false,jx=0,jy=0;
+addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Space')e.preventDefault()});addEventListener('keyup',e=>K[e.code]=0);
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv){yaw-=e.movementX*.0022;pit=clamp(pit-e.movementY*.0022,-1.4,1.4)}});
+const ok=(x,z)=>{const g=gh(x,z),d=Math.hypot(x-px,z-pz),g0=gh(px,pz);if(g<-23.6||(x-22)**2+(z+100)**2<576)return false;return g-py<.7&&!(d>1e-4&&py-g0<.5&&(g-g0)/d>1.25)};
+function step(dt){
+ let fw=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)-jy,st=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+jx;
+ const l=Math.hypot(fw,st);if(l>1){fw/=l;st/=l}
+ const sp=5.2*((K.ShiftLeft||K.ShiftRight||run)?1.8:1),s=Math.sin(yaw),c=Math.cos(yaw);
+ const nx=px+(-s*fw+c*st)*sp*dt,nz=pz+(-c*fw-s*st)*sp*dt;
+ let a=hit(nx,nz,py);
+ if(ok(a[0],a[1])){px=a[0];pz=a[1]}else{a=hit(nx,pz,py);if(ok(a[0],a[1])){px=a[0];pz=a[1]}else{a=hit(px,nz,py);if(ok(a[0],a[1])){px=a[0];pz=a[1]}}}
+ const g=gh(px,pz);
+ if((K.Space||jump)&&py-g<.12&&vy<=.01)vy=7.6;jump=false;
+ vy-=22*dt;py+=vy*dt;if(py<g){py=g;vy=0}}
+function zone(){if(py>1.5&&Math.hypot(px-HP[0],pz-HP[1])<8)return'Helipad';
+ if(pz<12&&Math.hypot(px,pz-12)<6.3&&pz>5)return'HQ Lobby';
+ if(px>-20&&px<16&&pz>12&&pz<22)return'HQ Lobby';if(px>-20&&px<16&&pz>=22&&pz<32)return'Workshop';
+ if(px>26&&px<50&&pz>-22&&pz<-6)return'Garage';if(Math.hypot(px+30,pz+6)<6)return'Radio Tower';
+ if(Math.hypot(px-PX,pz-PZ)<95)return'Pleasant Park';return py<-3?'Island Lowlands':pz<-50?'Hillside':'Stark Industries'}
+
+/* ---------- minimap ---------- */
+const mx=$('map').getContext('2d');
+function drawMap(){mx.clearRect(0,0,150,150);mx.save();mx.beginPath();mx.arc(75,75,73,0,7);mx.clip();mx.fillStyle='#4a6b3d';mx.fillRect(0,0,150,150);
+ mx.translate(75,75);mx.rotate(yaw);mx.scale(1.4,1.4);mx.translate(-px,-pz);
+ mx.fillStyle='#585d63';for(const r of RD)mx.fillRect(r[0],r[2],r[1]-r[0],r[3]-r[2]);
+ mx.fillStyle='#f1f2f4';for(const b of BX)if(b[5]>2.5&&b[5]-b[4]>2.5)mx.fillRect(b[0],b[2],b[1]-b[0],b[3]-b[2]);
+ mx.restore();mx.fillStyle='#ff4a3c';mx.beginPath();mx.moveTo(75,66);mx.lineTo(70,82);mx.lineTo(80,82);mx.fill()}
+
+/* ---------- input / UI ---------- */
+const ov=$('ov');
+$('go').onclick=()=>{ov.style.display='none';started=true;if(!TOUCH)cv.requestPointerLock()};
+document.addEventListener('pointerlockchange',()=>{if(!TOUCH&&started&&!mapOpen&&document.pointerLockElement!==cv){ov.style.display='flex';$('go').textContent='Resume'}});
+const joy=$('joy'),kn=$('knob');let jid=null,lid=null,lx=0,ly=0;
+function jm(t){const r=joy.getBoundingClientRect(),m=r.width/2;let dx=t.clientX-r.left-m,dy=t.clientY-r.top-m;const d=Math.hypot(dx,dy);if(d>m){dx*=m/d;dy*=m/d}jx=dx/m;jy=dy/m;kn.style.transform='translate('+dx+'px,'+dy+'px)'}
+joy.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];jid=t.identifier;jm(t)},{passive:false});
+cv.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)if(lid===null){lid=t.identifier;lx=t.clientX;ly=t.clientY}},{passive:false});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===jid)jm(t);else if(t.identifier===lid){yaw-=(t.clientX-lx)*.005;pit=clamp(pit-(t.clientY-ly)*.005,-1.4,1.4);lx=t.clientX;ly=t.clientY}}},{passive:false});
+const te=e=>{for(const t of e.changedTouches){if(t.identifier===jid){jid=null;jx=jy=0;kn.style.transform=''}if(t.identifier===lid)lid=null}};
+addEventListener('touchend',te);addEventListener('touchcancel',te);
+$('bj').addEventListener('pointerdown',e=>{e.preventDefault();jump=true});
+$('br').addEventListener('pointerdown',e=>{e.preventDefault();run=!run;$('br').classList.toggle('on',run)});
+
+/* ---------- island map ---------- */
+const MX0=-810,MZ0=-345,MS=1260,mo=$('mo'),mcv=$('mapc'),mg=mcv.getContext('2d');let mapOpen=false;
+const MB=document.createElement('canvas');MB.width=MB.height=320;
+{const g=MB.getContext('2d'),q=MS/320;for(let j=0;j<320;j++)for(let i=0;i<320;i++){const x=MX0+i*q,z=MZ0+j*q,y=tH(x,z),r=Math.hypot(x,z+15);
+ let col='#2f6fae';if(y>-23.6){col=y<-22.2?'#d8c690':'#5fa046';if(y>-3&&r<112)col='#86bb62';if(r>106&&r<130&&y<-1&&y>-19)col='#8a6a45';if(rd(x,z)<5)col='#44484d';if(y>-3&&Math.hypot(x-22,z+100)<26)col='#2e6fae'}
+ g.fillStyle=col;g.fillRect(i,j,1,1)}}
+function drawBig(){const W=mcv.width,T2=(x,z)=>[(x-MX0)/MS*W,(z-MZ0)/MS*W];mg.imageSmoothingEnabled=false;mg.drawImage(MB,0,0,W,W);
+ mg.strokeStyle='rgba(255,255,255,.35)';mg.fillStyle='#fff';mg.font='bold 15px system-ui';mg.lineWidth=1;
+ for(let i=0;i<=8;i++){const p=i*W/8;mg.beginPath();mg.moveTo(p,0);mg.lineTo(p,W);mg.moveTo(0,p);mg.lineTo(W,p);mg.stroke();if(i<8){mg.fillText('ABCDEFGH'[i],p+W/16-4,15);mg.fillText(i+1,5,p+W/16+5)}}
+ mg.font='bold 16px system-ui';mg.lineWidth=3;mg.strokeStyle='#000';
+ [['Stark Industries',0,-15],['Pleasant Park',PX,PZ]].forEach(a=>{const p=T2(a[1],a[2]);mg.fillStyle='#d4252d';mg.beginPath();mg.arc(p[0],p[1],6,0,7);mg.fill();mg.fillStyle='#fff';mg.strokeText(a[0],p[0]+10,p[1]+5);mg.fillText(a[0],p[0]+10,p[1]+5)});
+ const p=T2(px,pz);mg.save();mg.translate(p[0],p[1]);mg.rotate(-yaw);mg.fillStyle='#ffe14a';mg.strokeStyle='#000';mg.beginPath();mg.moveTo(0,-11);mg.lineTo(-7,8);mg.lineTo(7,8);mg.closePath();mg.fill();mg.stroke();mg.restore()}
+function toggleMap(f){mapOpen=f===undefined?!mapOpen:f;mo.style.display=mapOpen?'flex':'none';if(mapOpen){drawBig();if(document.pointerLockElement)document.exitPointerLock()}else if(started&&!TOUCH)cv.requestPointerLock()}
+$('mb').onclick=()=>toggleMap();mo.onclick=()=>toggleMap(false);
+addEventListener('keydown',e=>{if(e.code=='KeyM'&&started&&ov.style.display==='none'||e.code=='KeyM'&&mapOpen)toggleMap()});
+
+/* ---------- loop ---------- */
+let last=performance.now(),fr=0;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(started&&!mapOpen&&ov.style.display==='none')step(dt);
+ cam.position.set(px,py+1.7,pz);cam.rotation.set(pit,yaw,0);
+ RING.rotation.z+=dt*.8;L1.intensity=.8+.2*Math.sin(now/400);HOLO.rotation.y+=dt;HOLO.rotation.x+=dt*.4;
+ if(++fr%3==0){drawMap();$('zone').textContent=zone()}
+ R.render(S,cam)}
+requestAnimationFrame(loop);
+</script></body></html>
