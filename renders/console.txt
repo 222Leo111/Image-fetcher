@@ -1,0 +1,7 @@
+[stark2] rendered gate
+[stark2] rendered approach
+[stark2] rendered plaza_angle
+[stark2] rendered lobby
+[stark2] rendered hangar
+[stark2] rendered helipad
+[stark2] rendered top
