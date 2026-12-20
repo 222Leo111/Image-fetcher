@@ -19,3 +19,10 @@ fortnite: Stark Industries front
 fortnite: Stark Industries map
 fortnite: Nexus War map
 marvel: Stark Tower
+# Rec Room the VIDEO GAME only (searches the game's own wiki, never a real rec center)
+recroom: Rec Center
+recroom: Rec Center lobby
+recroom: Rec Center hallway
+recroom: Rec Center cafe
+recroom: Rec Center theater
+recroom: Merch Booth

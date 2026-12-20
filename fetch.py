@@ -226,6 +226,12 @@ def marvel(t):
     yield from fandom("marvelcinematicuniverse", t, 6)
 
 
+def recroom(t):
+    # Rec Room the VIDEO GAME: searches only the game's own fan wiki (rec-room.fandom.com),
+    # so it can never return a college or community rec center.
+    yield from fandom("rec-room", t, 15)
+
+
 def rawg(t):
     # Game screenshots for REFERENCE ONLY (needs the RAWG_KEY secret)
     if not KEYS["RAWG_KEY"]:
@@ -240,11 +246,11 @@ def rawg(t):
 
 SOURCES = {f.__name__: f for f in (
     commons, wikipedia, openverse, nasa, loc, met, artic, cleveland,
-    polyhaven, ambientcg, opengameart, sketchfab, steam, fortnite, marvel,
+    polyhaven, ambientcg, opengameart, sketchfab, steam, fortnite, marvel, recroom,
     pexels, pixabay, unsplash, rawg)}
 
 # Copyrighted screenshots: only searched when asked for by name or via "games:"
-REF_ONLY = {"steam", "rawg", "fortnite", "marvel"}
+REF_ONLY = {"steam", "rawg", "fortnite", "marvel", "recroom"}
 GAMES = {"polyhaven", "ambientcg", "opengameart", "sketchfab", "steam", "rawg", "fortnite"}
 
 # ---------- saving ----------
