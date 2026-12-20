@@ -201,6 +201,25 @@ def unsplash(t):
         yield r["urls"]["regular"]
 
 
+def fandom(wiki, t, limit=10):
+    # Fan wiki file search (MediaWiki API). Game/film screenshots: REFERENCE ONLY.
+    d = getjson(f"https://{wiki}.fandom.com/api.php?" + qs(
+        action="query", generator="search", gsrsearch=t, gsrnamespace=6, gsrlimit=limit,
+        prop="imageinfo", iiprop="url|mime", iiurlwidth=1024, format="json"))
+    for p in d.get("query", {}).get("pages", {}).values():
+        info = (p.get("imageinfo") or [{}])[0]
+        if info.get("mime", "").startswith("image/"):
+            yield info.get("thumburl") or info["url"]
+
+
+def fortnite(t):
+    yield from fandom("fortnite", t)
+
+
+def marvel(t):
+    yield from fandom("marvelcinematicuniverse", t, 6)
+
+
 def rawg(t):
     # Game screenshots for REFERENCE ONLY (needs the RAWG_KEY secret)
     if not KEYS["RAWG_KEY"]:
@@ -215,12 +234,12 @@ def rawg(t):
 
 SOURCES = {f.__name__: f for f in (
     commons, wikipedia, openverse, nasa, loc, met, artic, cleveland,
-    polyhaven, ambientcg, opengameart, sketchfab, steam,
+    polyhaven, ambientcg, opengameart, sketchfab, steam, fortnite, marvel,
     pexels, pixabay, unsplash, rawg)}
 
 # Copyrighted screenshots: only searched when asked for by name or via "games:"
-REF_ONLY = {"steam", "rawg"}
-GAMES = {"polyhaven", "ambientcg", "opengameart", "sketchfab", "steam", "rawg"}
+REF_ONLY = {"steam", "rawg", "fortnite", "marvel"}
+GAMES = {"polyhaven", "ambientcg", "opengameart", "sketchfab", "steam", "rawg", "fortnite"}
 
 # ---------- saving ----------
 
