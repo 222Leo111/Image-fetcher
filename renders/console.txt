@@ -1,8 +1,0 @@
-[stark] rendered gate
-[stark] rendered plaza
-[stark] rendered hq_angle
-[stark] rendered lobby
-[stark] rendered lobby_back
-[stark] rendered hangar
-[stark] rendered radio_helipad
-[stark] rendered top
