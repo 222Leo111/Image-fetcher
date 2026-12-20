@@ -1,8 +1,10 @@
 # name eyeX eyeZ targetX targetZ [eyeHeight=1.7] [targetHeight=4]
 gate 0 -78 0 -38 1.7 2
-approach 0 -30 -3 26 1.7 7
-plaza_angle -34 -2 -3 26 2 6
-lobby -3 20 -3 45 1.7 3
+approach 0 -30 -3 26 1.7 9
+plaza_angle -34 -2 -3 26 2 8
+lobby 0 14 -3 45 1.7 3
+lobby2 -3 30 -30 50 1.7 5
 hangar 50 6 87 -14 3 3
-helipad -30 -4 -58 -18 3 8
+hangar_in 78 3 90 -20 1.7 3
+radio -30 -8 -50 -22 2 28
 top 30 -8 30 -7.9 170 0

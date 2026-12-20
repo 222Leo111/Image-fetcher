@@ -48,11 +48,11 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 function W(ax,f,a0,a1,h,gaps=[],c=M(0xe6e3dc),lh=3.6){let a=a0;for(const g of[...gaps,[a1,a1]]){if(g[0]>a){const l=g[0]-a,m=(a+g[0])/2;ax=='x'?B(m,f,l,.6,h,c,0,1):B(f,m,.6,l,h,c,0,1)}
  if(g[1]>g[0]){const l=g[1]-g[0],m=(g[0]+g[1])/2;ax=='x'?B(m,f,l,.6,h-lh,c,lh):B(f,m,.6,l,h-lh,c,lh)}a=g[1]}}
 /* ground */
-{const g=mk(new T.PlaneGeometry(4000,4000),M(0x5f8f3c),0,-.05,0);g.rotation.x=-PI/2}
+{const gm=new T.MeshLambertMaterial({map:tex(256,256,(g,w,h)=>{g.fillStyle='#659a3d';g.fillRect(0,0,w,h);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<260;i++){g.fillStyle=['rgba(120,150,60,.22)','rgba(70,120,50,.22)','rgba(160,150,90,.18)'][i%3];g.beginPath();g.arc(r()*w,r()*h,6+r()*22,0,7);g.fill()}},60,60)});const g=mk(new T.PlaneGeometry(4000,4000),gm,0,-.05,0);g.rotation.x=-PI/2}
 {const l=mk(new T.CircleGeometry(60,40),M(0x2e6fae,{emissive:0x0f2f55}),-150,.02,10);l.rotation.x=-PI/2}
 for(let i=0;i<14;i++){const a=i/14*PI*2,r=1200+(i%3)*60,h=160+((i*37)%110);mk(new T.ConeGeometry(160+(i*13)%60,h,7),M(0x6f8fa8),Math.cos(a)*r,h/2-20,Math.sin(a)*r)}
 /* roads, compound, plaza */
-B(34,-9,182,66,.06,DK);B(0,-115,8,150,.06,DK);
+const AS=(w,d)=>tiled((g,w2,h2)=>{g.fillStyle='#4a4d52';g.fillRect(0,0,w2,h2);for(let i=0;i<260;i++){g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.12)';g.fillRect(Math.random()*w2,Math.random()*h2,2,2)}},w,d,10);B(34,-9,182,66,.06,AS(182,66));B(0,-115,8,150,.06,AS(8,150));
 for(let i=0;i<14;i++)B(0,-180+i*10,.3,4,.02,0xe3b82a,.07);
 for(let i=0;i<16;i++){B(40+i*5,6,2.4,.25,.02,0xeeeeee,.07);B(40+i*5,14,2.4,.25,.02,0xeeeeee,.07)}
 B(80,10,90,.25,.02,0xeeeeee,.07);B(80,16,90,.25,.02,0xeeeeee,.07);
@@ -76,13 +76,14 @@ B(-10,40,57.6,29.6,.5,WHM,9);B(-10,25.2,58.2,.6,.6,RED,9.5);B(-10,54.8,58.2,.6,.
 for(const x of[-34,-28,-22,-16])B(x,25.7,4,.1,3.4,GL,3.2);for(const x of[8,13])B(x,25.7,3.4,.1,3.4,GL,3.2);
 for(const z of[32,38,44,50])B(-38.4,z,.1,4,3.4,GL,3.2);
 B(-26,44,22,14,.4,M(0x1f3f7a,{emissive:0x0a2250}),9.9);
-{const gp=(a,l,h,y)=>mk(new T.CylinderGeometry(8,8,h,20,1,true,a,l),GL,TX,y,TZ);
- gp(PI/2,PI/2-.5,14,7);gp(PI+.5,PI/2-.5,14,7);gp(PI-.5,1,10.6,8.7);
- for(const y of[3.5,7,10.5])mk(new T.CylinderGeometry(8.08,8.08,.35,28,1,true,PI/2,PI),WHM,TX,y,TZ);
- mk(new T.CylinderGeometry(8.4,8.4,.9,28,1,false,PI/2,PI),M(RED),TX,14.4,TZ);mk(new T.CylinderGeometry(8,8,.3,28,1,false,PI/2,PI),WHM,TX,14,TZ);
- mk(new T.CylinderGeometry(8,8,.05,28,1,false,PI/2,PI),M(0xb9bcc0),TX,.08,TZ);
- for(let i=0;i<=24;i++){const th=PI/2+i*PI/24;if(Math.abs(th-PI)<.38)continue;CI.push([TX+8*Math.sin(th),TZ+8*Math.cos(th),.8])}}
-B(TX,17.6,6,1.2,10.6,WHM,3.4);sign(TX,9.8,16.95,4.6,1.45,PI);sign(-27,7.2,25.6,8,2.5,PI);
+{const R0=10,H=18,gp=(a,l,h,y)=>mk(new T.CylinderGeometry(R0,R0,h,26,1,true,a,l),GL,TX,y,TZ);
+ gp(PI/2,PI/2-.5,H,H/2);gp(PI+.5,PI/2-.5,H,H/2);gp(PI-.5,1,H-4.4,4.4+(H-4.4)/2);
+ for(const y of[4.5,9,13.5])mk(new T.CylinderGeometry(R0+.08,R0+.08,.4,36,1,true,PI/2,PI),WHM,TX,y,TZ);
+ for(let i=0;i<=14;i++){const th=PI/2+i*PI/14;CY(TX+R0*Math.sin(th),TZ+R0*Math.cos(th),.13,H,WHM,0,0,null,6)}
+ mk(new T.CylinderGeometry(R0+.4,R0+.4,1,36,1,false,PI/2,PI),M(RED),TX,H+.4,TZ);mk(new T.CylinderGeometry(R0,R0,.3,36,1,false,PI/2,PI),WHM,TX,H,TZ);
+ mk(new T.CylinderGeometry(R0,R0,.05,36,1,false,PI/2,PI),M(0xb9bcc0),TX,.08,TZ);
+ for(let i=0;i<=30;i++){const th=PI/2+i*PI/30;if(Math.abs(th-PI)<.37)continue;CI.push([TX+R0*Math.sin(th),TZ+R0*Math.cos(th),.8])}}
+B(TX,15.6,7,1.2,13.6,WHM,4.4);sign(TX,12,14.95,5.6,1.75,PI);sign(-27,7.2,25.6,8,2.5,PI);
 /* pavilion */
 CY(28,38,10,6,WHM,0,1);CY(28,38,10.05,1.3,RED);CY(28,38,10.05,2.2,GL,2);CY(28,38,10.4,.6,RED,6);CY(28,38,9,.1,0x8a9096,6.6);
 /* lobby */
@@ -91,6 +92,9 @@ CY(TX,38,2.6,1.1,WHM,.05,1);CY(TX,38,2.8,.14,0xdfe3e8,1.15);CY(TX,38,2.65,.35,RE
 CY(-14,34,.8,9,0xe6e3dc,0,1);CY(8,34,.8,9,0xe6e3dc,0,1);
 B(-27,49,22,10,.35,0xd4d1ca,4.5);B(11,49,14,10,.35,0xd4d1ca,4.5);B(-27,44,22,.3,.9,RED,4.85);B(11,44,14,.3,.9,RED,4.85);
 sign(-3,6.5,53.65,9,2.8,PI);
+{const WL=M(0xffd9a0,{emissive:0xffc070});for(let z=32;z<=50;z+=6){B(-37.6,z,.2,.5,1.6,WL,2.2);B(17.6,z,.2,.5,1.6,WL,2.2)}for(let x=-30;x<=24;x+=9)B(x,53.6,.5,.2,1.6,WL,2.2);
+ for(let i=0;i<10;i++)B(-35.4,31+i*1.35,3,1.35,.45*(i+1),0xd0cdc6,0,1);
+ B(-12,44,5,1.3,.8,RED,0,1);B(6,44,5,1.3,.8,RED,0,1);B(-3,48,3,3,.9,0x2c323b,0,1);B(-3,5.8,.1,.1,.1,GR,0,0)}
 B(-28,32,6,1.6,.6,0x2c323b,0,1);B(10,32,6,1.6,.6,0x2c323b,0,1);
 {const L=new T.PointLight(0xffe2b0,.6,46);L.position.set(-6,7,40);S.add(L)}
 /* hedges, planters, lamps */
@@ -99,20 +103,30 @@ for(const x of[-14,6])CY(x,19,1.4,.5,RED,0,1);
 const lamp=(x,z)=>{CY(x,z,.12,6,0x30343a,0,1,null,8);mk(new T.SphereGeometry(.35,8,6),M(0xfff3c4,{emissive:0xfff3c4}),x,6.1,z)};
 [[-14,-14],[14,-14],[-14,12],[14,12],[-45,-30],[45,-30],[30,0],[30,20],[-30,20]].forEach(a=>lamp(a[0],a[1]));
 /* hangar */
-{const hx=87,hz=-14;B(hx,hz,40,24,9,WHM,0,1);B(hx,hz,40.3,24.3,1.8,0x7a1a22);B(hx,hz,40.6,24.6,.6,RED,9);
+{const hx=87,hz=-14,HW=M(0xe9e6df),G=[[74.5,81.5],[92.5,99.5]];
+ W('x',-2,67,107,9,G,HW,6.5);W('x',-26,67,107,9,[],HW);W('z',67,-26,-2,9,[],HW);W('z',107,-26,-2,9,[],HW);
+ B(hx,hz,40.6,24.6,.5,WHM,9);B(hx,hz,41.2,25.2,.6,RED,9.5);B(hx,hz,39,23,.04,0x8d9096,.05);
+ for(const[a,b]of[[66.7,74.5],[81.5,92.5],[99.5,107.3]])B((a+b)/2,-1.7,b-a,.3,1.8,0x7a1a22);B(hx,-26.3,40.6,.3,1.8,0x7a1a22);B(66.7,hz,.3,24.6,1.8,0x7a1a22);B(107.3,hz,.3,24.6,1.8,0x7a1a22);
  for(const x of[75,87,99])B(x,hz,9,20,.5,M(0x6b7a90,{emissive:0x10151f}),9.6);
- for(const x of[78,96]){B(x,-1.85,7,.2,3,0x2a2d33);const a=mk(new T.CircleGeometry(3.5,24,0,PI),M(0x2a2d33,{side:T.DoubleSide}),x,3,-1.85)}
- sign(87,6.8,-1.8,12,3.75,0);
- const plane=(x,z)=>{B(x,z,1.6,10,1.4,WH,1.2,1);B(x,z+1,11,1.8,.2,RED,1.8);B(x,z-4.2,4,1,.2,RED,2.2)};plane(95,-36);plane(105,-36);plane(115,-36);
- B(60,-4,3,7,2.4,0xc9ccd1,.4,1);B(60,-.5,2.6,1.6,2,RED,.4,1)}
+ for(let x=72;x<=102;x+=10)B(x,hz,.6,18,.1,M(0xffffff,{emissive:0xffffff}),8.8);
+ for(const x of[78,96])B(x,-1.6,7.6,.1,.3,RED,6.5);
+ sign(87,7.8,-1.8,7,2.2,0);
+ const plane=(x,z)=>{B(x,z,1.6,10,1.4,WH,1.2,1);B(x,z+1,11,1.8,.2,RED,1.8);B(x,z-4.2,4,1,.2,RED,2.2)};plane(95,-36);plane(105,-36);plane(115,-36);plane(96,-15);
+ B(76,-12,3,7,2.6,0xc9ccd1,.4,1);B(76,-8.4,2.6,1.8,2,RED,.4,1);B(70,-22,5,2,1.4,0x2c323b,0,1);B(103,-23,4,3,2.2,0x7a1a22,0,1);B(70,-6,2,2,1.2,0xc9a46a,0,1);
+ B(60,-4,3,7,2.4,0xc9ccd1,.4,1);B(60,-.5,2.6,1.6,2,RED,.4,1);
+ const L=new T.PointLight(0xffffff,.5,45);L.position.set(hx,7.5,hz);S.add(L)}
 /* helipad + radio tower */
 CY(-62,-14,8.5,.2,0x6f757b);CY(-62,-14,7.6,.22,0x2b2f33);
 {const r=mk(new T.RingGeometry(6,6.4,32),M(0xe3b82a,{side:T.DoubleSide}),-62,.36,-14);r.rotation.x=-PI/2}
 B(-64,-14,.7,5,.04,0xe3b82a,.3);B(-60,-14,.7,5,.04,0xe3b82a,.3);B(-62,-14,4,.7,.04,0xe3b82a,.3);
-CY(-50,-22,6,12,WHM,0,1);CY(-50,-22,6.05,2.2,RED);CY(-50,-22,6.3,.4,RED,12);
-{const tx=-50,tz=-22;for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])rod(V(tx+sx*2.2,12.4,tz+sz*2.2),V(tx,34,tz),.14,RED);
- for(const y of[16,21,26]){const w=2.2*(1-(y-12.4)/21.6)+.1;[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(a=>rod(V(tx+a[0]*w,y,tz+a[1]*w),V(tx+a[2]*w,y,tz+a[3]*w),.08,RED))}
- const d=mk(new T.SphereGeometry(2,14,8,0,PI*2,0,PI/2),M(WH,{side:T.DoubleSide}),tx+.9,28,tz);d.rotation.z=-1.2}
+CY(-50,-22,6,12,WHM,0,1);CY(-50,-22,6.05,2.2,RED);CY(-50,-22,6.08,2.4,GL,4.5);CY(-50,-22,6.3,.4,RED,12);
+{const tx=-50,tz=-22,H0=12.4,H1=48,N=8,wid=y=>2.6*(1-(y-H0)/(H1-H0))+.15;
+ for(let k=0;k<N;k++){const y0=H0+(H1-H0)*k/N,y1=H0+(H1-H0)*(k+1)/N,c=k%2?WH:RED,w0=wid(y0),w1=wid(y1);
+  for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])rod(V(tx+sx*w0,y0,tz+sz*w0),V(tx+sx*w1,y1,tz+sz*w1),.17,c);
+  [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]].forEach(a=>rod(V(tx+a[0]*w1,y1,tz+a[1]*w1),V(tx+a[2]*w1,y1,tz+a[3]*w1),.1,c));
+  rod(V(tx-w0,y0,tz-w0),V(tx+w1,y1,tz-w1),.07,c);rod(V(tx+w0,y0,tz+w0),V(tx-w1,y1,tz+w1),.07,c)}
+ mk(new T.SphereGeometry(.6,8,6),M(0xff3030,{emissive:0xff2020}),tx,H1+.6,tz);
+ for(const[y,a]of[[34,0],[41,2.4]]){const d=mk(new T.SphereGeometry(2.2,14,8,0,PI*2,0,PI/2),M(WH,{side:T.DoubleSide}),tx+Math.cos(a)*1.6,y,tz+Math.sin(a)*1.6);d.rotation.set(a?.6:-1.2,0,a?1.0:-1.2)}}
 /* trees */
 const TR=[],AC=[0xf2b01e,0xe8741a,0xc1272d,0xd84a1b,0xf5c518];
 const tree=(x,z,s,c)=>{TR.push([x,z,s,c]);CI.push([x,z,.5*s])};
