@@ -1,9 +1,7 @@
-[stark2] rendered gate
-[stark2] rendered approach
-[stark2] rendered plaza_angle
-[stark2] rendered lobby
-[stark2] rendered lobby2
-[stark2] rendered hangar
-[stark2] rendered hangar_in
-[stark2] rendered radio
-[stark2] rendered top
+[island] rendered stark_gate
+[island] rendered stark_front
+[island] rendered stark_aerial
+[island] rendered doom_aerial
+[island] rendered doom_street
+[island] rendered park_aerial
+[island] rendered island
