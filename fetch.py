@@ -232,6 +232,27 @@ def recroom(t):
     yield from fandom("rec-room", t, 15)
 
 
+def fandom_page(wiki, title, limit=30):
+    # Every image used on a wiki page (map pages, location pages). REFERENCE ONLY.
+    d = getjson(f"https://{wiki}.fandom.com/api.php?" + qs(action="parse", page=title, prop="images", format="json"))
+    skip = re.compile(r"icon|emote|spray|wrap|outfit|pickaxe|banner|logo|loading|glider|contrail|back_bling|toy|music", re.I)
+    names = [n for n in d.get("parse", {}).get("images", []) if re.search(r"\.(png|jpe?g|webp)$", n, re.I) and not skip.search(n)]
+    names.sort(key=lambda n: 0 if re.search("map", n, re.I) else 1)
+    names = names[:limit]
+    for i in range(0, len(names), 25):
+        d2 = getjson(f"https://{wiki}.fandom.com/api.php?" + qs(
+            action="query", titles="|".join("File:" + n for n in names[i:i + 25]),
+            prop="imageinfo", iiprop="url|mime", iiurlwidth=1024, format="json"))
+        for p in d2.get("query", {}).get("pages", {}).values():
+            info = (p.get("imageinfo") or [{}])[0]
+            if info.get("mime", "").startswith("image/"):
+                yield info.get("thumburl") or info["url"]
+
+
+def fnpage(t):
+    yield from fandom_page("fortnite", t, 30)
+
+
 def rawg(t):
     # Game screenshots for REFERENCE ONLY (needs the RAWG_KEY secret)
     if not KEYS["RAWG_KEY"]:
