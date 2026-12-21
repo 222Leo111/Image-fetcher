@@ -38,6 +38,12 @@ def run():
             pg.wait_for_function("typeof step === 'function' || typeof gh === 'function'", timeout=90000)
             pg.evaluate("()=>{for(const i of ['zone','mb','map','touch']){const e=document.getElementById(i);if(e)e.style.display='none'}}")
             for name, ex, ez, tx, tz, eh, th in views:
+                if name == 'map':
+                    pg.evaluate("()=>{ov.style.display='none';openMap()}")
+                    pg.wait_for_timeout(1500)
+                    pg.screenshot(path=f"renders/{tag}_map.jpg", type="jpeg", quality=78)
+                    pg.evaluate("()=>closeMap()")
+                    continue
                 pg.evaluate(JS, dict(ex=ex, ez=ez, tx=tx, tz=tz, eh=eh, th=th))
                 pg.wait_for_timeout(2500)
                 pg.screenshot(path=f"renders/{tag}_{name}.jpg", type="jpeg", quality=78)
