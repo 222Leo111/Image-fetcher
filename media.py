@@ -1,7 +1,9 @@
-"""Videos and files. Lines in urls.txt: 'video: term', 'file: term', 'games: term' or a direct link."""
+"""Videos and files. Lines in urls.txt: 'video: term', 'file: term', 'games: term' or a direct link.
+Only titles containing every search word are saved, at most MAX_RESULTS per line."""
 import hashlib, json, mimetypes, os, re, shutil, subprocess, urllib.parse, urllib.request
 
 MAX_BYTES = 25_000_000
+MAX_RESULTS = 3
 UA = {"User-Agent": "image-fetcher/1.0 (GitHub Action)"}
 VIDEO = (".mp4", ".webm", ".ogv", ".mov")
 AUDIO = (".mp3", ".ogg", ".oga", ".wav", ".flac")
@@ -26,20 +28,30 @@ def lines(path):
         return [l.strip() for l in f if l.strip() and not l.startswith("#")]
 
 
-def commons(term, kinds):
-    for kind in kinds:
-        d = getjson("https://commons.wikimedia.org/w/api.php", action="query", generator="search",
-                    gsrnamespace=6, gsrsearch=f"{term} filetype:{kind}", gsrlimit=4,
-                    prop="imageinfo", iiprop="url", format="json")
-        for p in d.get("query", {}).get("pages", {}).values():
+def words(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
+
+
+def matches(term, title):
+    joined = " ".join(words(title))
+    return all(w in joined for w in words(term))
+
+
+def commons(term, kind):
+    d = getjson("https://commons.wikimedia.org/w/api.php", action="query", generator="search",
+                gsrnamespace=6, gsrsearch=f"{term} filetype:{kind}", gsrlimit=20,
+                prop="imageinfo", iiprop="url", format="json")
+    for p in d.get("query", {}).get("pages", {}).values():
+        if matches(term, p.get("title", "")):
             yield p["imageinfo"][0]["url"]
 
 
 def archive(term, media, exts):
-    # Internet Archive, only items that state a licence
+    # Internet Archive: title must match, and the item must state a licence
+    title = " AND ".join(words(term))
     d = getjson("https://archive.org/advancedsearch.php",
-                q=f"({term}) AND mediatype:{media} AND licenseurl:*",
-                **{"fl[]": "identifier"}, rows=3, output="json")
+                q=f"title:({title}) AND mediatype:{media} AND licenseurl:*",
+                **{"fl[]": "identifier"}, rows=MAX_RESULTS, output="json")
     for doc in d["response"]["docs"]:
         i = doc["identifier"]
         for f in getjson(f"https://archive.org/metadata/{i}").get("files", []):
@@ -53,13 +65,11 @@ def wiki(name, term):
     d = getjson(f"https://{name}.fandom.com/api.php", action="query", generator="search",
                 gsrnamespace=6, gsrsearch=term, gsrlimit=50, prop="imageinfo",
                 iiprop="url", format="json")
-    found = []
     for p in d.get("query", {}).get("pages", {}).values():
         url = (p.get("imageinfo") or [{}])[0].get("url", "")
-        ext = os.path.splitext(p.get("title", ""))[1].lower()
-        if url and ext in VIDEO + AUDIO:
-            found.append(url)
-    return found[:6]
+        title = p.get("title", "")
+        if url and os.path.splitext(title)[1].lower() in VIDEO + AUDIO and matches(term, title):
+            yield url
 
 
 def frames(path, name):
@@ -102,31 +112,27 @@ def save(url):
 
 
 def urls_for(line):
-    found = []
     g = re.match(r"^(games|fortnite|marvel|recroom):\s*(.+)$", line, re.I)
-    if g:
-        for name in WIKIS[g.group(1).lower()]:
-            try:
-                found += wiki(name, g.group(2))
-            except Exception as e:
-                print("source failed:", name, e)
-        return found
     m = re.match(r"^(video|file):(?!//)\s*(.+)$", line, re.I)
-    if not m:
+    if g:
+        term = g.group(2)
+        sources = [lambda n=n: wiki(n, term) for n in WIKIS[g.group(1).lower()]]
+    elif m and m.group(1).lower() == "video":
+        term = m.group(2)
+        sources = [lambda: commons(term, "video"), lambda: archive(term, "movies", VIDEO)]
+    elif m:
+        term = m.group(2)
+        sources = [lambda: commons(term, "audio"), lambda: archive(term, "audio", (".mp3", ".ogg"))]
+    else:
         ext = urllib.parse.urlparse(line).path.lower()
         return [line] if "://" in line and ext.endswith(VIDEO + FILES) else []
-    kind, term = m.group(1).lower(), m.group(2)
-    if kind == "video":
-        sources = [lambda: commons(term, ["video"]), lambda: archive(term, "movies", VIDEO)]
-    else:
-        sources = [lambda: commons(term, ["audio", "office"]), lambda: archive(term, "audio", (".mp3", ".ogg")),
-                   lambda: archive(term, "texts", (".pdf",))]
+    found = []
     for s in sources:
         try:
             found += list(s())
         except Exception as e:
             print("source failed:", e)
-    return found
+    return found[:MAX_RESULTS]
 
 
 for line in lines("urls.txt") + os.environ.get("SEARCHES", "").split(";"):
