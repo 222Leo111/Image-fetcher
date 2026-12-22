@@ -31,6 +31,7 @@ jobs:
           PIXABAY_KEY: ${{ secrets.PIXABAY_KEY }}
           UNSPLASH_KEY: ${{ secrets.UNSPLASH_KEY }}
           RAWG_KEY: ${{ secrets.RAWG_KEY }}
+      - run: python media.py
       - name: Commit results
         run: |
           git config user.name "image-fetcher"
