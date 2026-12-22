@@ -17,3 +17,6 @@ fnpage: Steamy Stacks
 fnpage: Frenzy Farm
 fnpage: Dirty Docks
 fnpage: Catty Corner
+video: rocket launch
+file: footsteps
+games: victory royale
